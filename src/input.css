@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Custom theme & variable (opsional) */
+@theme {
+  --color-primary: #1a1a1a;
+  --font-display: "Arial", sans-serif;
+}
