@@ -5,40 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Operation List</title>
   <link href="dist/output.css" rel="stylesheet">
-  <!-- Marked.js untuk parsing Markdown Trello -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
-<body class="bg-gray-100 font-display">
+<body class="bg-gray-100 font-display"
+      style="background: url('images/bg.jpg') no-repeat center center fixed; background-size: cover;">
 
-  <!-- Header -->
-  <header class="bg-primary text-white py-4 border-b-4 border-gray-200">
-    <div class="container mx-auto flex items-center justify-between px-4">
-      <a href="index.html">
-        <img src="images/logo.png" alt="Company Logo" class="w-28">
-      </a>
-      <h1 class="text-xl font-bold">Operation List</h1>
-      <nav>
-        <ul class="flex space-x-6 font-semibold">
-          <li><a href="index.html" class="hover:text-gray-300">Home</a></li>
-          <li><a href="about.html" class="hover:text-gray-300">About</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+  <!-- Overlay gelap supaya teks terbaca -->
+  <div class="absolute inset-0 bg-black/60 z-0"></div>
+
+  <!-- Konten -->
+  <div class="relative z-10">
+    <header class="bg-black text-white border-b border-gray-800">
+      <div class="container mx-auto flex items-center justify-between px-6 py-4">
+        <div class="flex items-center space-x-3">
+          <img src="images/logo.png" alt="Logo" class="w-12 h-12">
+          <span class="text-lg font-bold">LORA OPS</span>
+        </div>
+
+        <nav class="flex space-x-8 text-sm font-semibold">
+          <a href="index.html" class="hover:text-gray-400">Home</a>
+          <a href="about.html" class="hover:text-gray-400">About</a>
+          <a href="operation-list.html" class="hover:text-gray-400">Operations</a>
+        </nav>
+
+        <div class="flex items-center space-x-6">
+          <a href="#contact" class="font-bold hover:text-gray-400">Contact</a>
+          <a href="#report" class="font-bold hover:text-gray-400">Report Info</a>
+          <div class="flex border border-gray-500 rounded">
+            <input type="text" placeholder="Search"
+              class="bg-black px-2 py-1 text-sm focus:outline-none"/>
+            <button class="px-2"><i class="fas fa-search"></i></button>
+          </div>
+        </div>
+      </div>
+    </header>
+  </div>
+</section>
 
   <!-- Title -->
-  <section class="py-8 px-6 md:px-16 text-center">
-    <h2 class="text-3xl font-bold text-gray-800">Current Operations</h2>
-    <p class="text-gray-600 mt-2">Data below is fetched from Trello in real-time</p>
+  <section class="relative z-10 py-8 px-6 md:px-16 text-left">
+    <h2 class="text-3xl font-bold text-white">Current Operations</h2>
+    <p class="text-gray-200 mt-2">Click on a list item to view details</p>
   </section>
 
   <!-- List Container -->
-  <section id="operationList" class="px-6 md:px-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-    <!-- Cards from API will be inserted here -->
+  <section id="operationList" class="relative z-10 px-6 md:px-16 max-w-3xl space-y-4">
+    <!-- Cards injected here -->
   </section>
 
   <!-- Footer -->
-  <footer class="bg-primary text-white text-center py-4 mt-10">
+  <footer class="relative z-10 bg-primary text-white text-center py-4 mt-10 bg-opacity-90">
     <p>&copy; 2025 LORA OPERATION. All rights reserved.</p>
   </footer>
 
@@ -48,7 +64,6 @@
     const TOKEN = "ATTA6d58955b4336bc27659d1fec5e3d3e1106146a6b6a4ecbf2bd330890a24ba9eb8FA188F9"; // ganti dengan token
     const LIST_ID = "668e7b01001286d8be4fa258"; // ganti dengan ID list
     const BOARD_ID = "668e7ae46eded0539915cb48"; // Ganti
-
 
     async function fetchOperations() {
       const url = `https://api.trello.com/1/boards/${BOARD_ID}/cards?key=${API_KEY}&token=${TOKEN}`;
@@ -65,33 +80,57 @@
       const container = document.getElementById("operationList");
       container.innerHTML = "";
 
-      cards.forEach(card => {
+      cards.forEach((card, index) => {
         let coverImg = "";
         if (card.cover && card.cover.scaled && card.cover.scaled.length > 0) {
-          // Ambil ukuran sedang (index terakhir biasanya kualitas terbaik)
           coverImg = `<img src="${card.cover.scaled[card.cover.scaled.length - 1].url}" 
-                          alt="Cover Image" 
-                          class="w-full h-48 object-cover rounded-t-lg">`;
+                           alt="Cover Image" 
+                           class="w-full h-48 object-cover rounded mb-4">`;
         }
 
-        // Convert Markdown dari Trello ke HTML
         const descriptionHTML = marked.parse(card.desc || "");
 
+        // Tentukan warna card
+        let cardColor = "bg-white";
+        if (/critical|high/i.test(card.name)) {
+          cardColor = "bg-red-600 text-white";
+        } else if (/normal|low/i.test(card.name)) {
+          cardColor = "bg-green-600 text-white";
+        }
+
         const div = document.createElement("div");
-        div.className = "bg-white rounded-lg shadow hover:shadow-lg transition flex flex-col";
+        div.className = `shadow rounded-lg overflow-hidden ${cardColor}`;
+
         div.innerHTML = `
-          ${coverImg}
-          <div class="p-6 flex flex-col flex-grow">
-            <h3 class="text-lg font-bold text-gray-800 mb-2">${card.name}</h3>
-            <div class="text-gray-600 mb-4 flex-grow">${descriptionHTML}</div>
+          <button class="w-full text-left px-6 py-4 flex justify-between items-center font-semibold"
+                  onclick="toggleDetails(${index})">
+            <span>${card.name}</span>
+            <span id="icon-${index}" class="ml-2">+</span>
+          </button>
+          <div id="details-${index}" class="hidden px-6 pb-6 pt-4 bg-white text-gray-800">
+            ${coverImg}
+            <div class="mb-4">${descriptionHTML}</div>
             <a href="${card.shortUrl}" target="_blank" 
-               class="inline-block mt-auto px-4 py-2 bg-primary text-white rounded hover:bg-gray-700 transition">
+               class="inline-block mt-2 px-4 py-2 bg-primary text-white rounded hover:bg-gray-700 transition">
               View on Trello
             </a>
           </div>
         `;
+
         container.appendChild(div);
       });
+    }
+
+    function toggleDetails(index) {
+      const details = document.getElementById(`details-${index}`);
+      const icon = document.getElementById(`icon-${index}`);
+      if (details.classList.contains("hidden")) {
+        details.classList.remove("hidden");
+        icon.textContent = "–";
+      } else {
+        details.classList.add("hidden");
+        icon.textContent = "+";
+      }
     }
 
     fetchOperations();

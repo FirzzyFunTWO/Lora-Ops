@@ -1,7 +1,12 @@
 @import "tailwindcss";
 
-/* Custom theme & variable (opsional) */
-@theme {
-  --color-primary: #1a1a1a;
-  --font-display: "Arial", sans-serif;
+.bg-grid {
+  background-image: url("../images/grid.png");
+  background-repeat: repeat;
+  background-size: cover;
+}
+.bg-net {
+  background-image: url("../images/net.png");
+  background-repeat: repeat;
+  background-size: cover;
 }
